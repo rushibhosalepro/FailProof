@@ -8,6 +8,6 @@ tests/__tmp_*.test.ts
 
 .failproof/
 
-video/node_modules/
-video/out/
-video/.remotion/
+video/
+DEMO_SCRIPT.md
+docs/img/

@@ -7,32 +7,15 @@
 - Action: classified failure, minimal patch or quarantine, verified green, report plus audit log.
 - Proof: tests re-run green, measured triage accuracy with vs without retrieval, one unsafe action blocked.
 
-[![Track 2: Agentic Engineering](https://img.shields.io/badge/track-2%20agentic%20engineering-green)](https://github.com/rushibhosalepro/FailProof)
-[![Stack](https://img.shields.io/badge/stack-node%20%2B%20typescript-blue)](https://github.com/rushibhosalepro/FailProof)
-[![SIE](https://img.shields.io/badge/models-SIE%20Serverless-orange)](https://superlinked.com/serverless)
-[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
-
-**Your CI is red. Is it flaky, broken, or the runner?**
-
-FailProof is a governed CI agent that answers red with proof. It reads the
-failure, finds the matching past incident, proposes the smallest fix, and
-verifies green by actually re-running checks — refusing anything dangerous
-along the way. Built for Infer-a-Thon (Superlinked × GeekRoom), Track 2:
-Agentic Engineering.
+FailProof reads a failed CI run, finds the closest past incident, proposes the smallest fix (patch, quarantine, or escalate), and checks it by re-running the real check. A guard blocks unsafe actions, and a human approves anything that changes source. Built for Infer-a-Thon (Superlinked x GeekRoom), Track 2: Agentic Engineering.
 
 > Superlinked has permission to republish this project as an example.
 
-**Demo video:** recording — the shot-by-shot script is [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+Demo video: link to be added.
 
 ## See it work
 
-![FailProof demo video frame: terminal showing three real verdicts](docs/img/terminal-demo.png)
-
-*Above: a frame from the Remotion-rendered demo video ([`video/`](video) —
-the same verdicts the CLI prints).*
-
-Three real vercel/next.js failures, end to end (this exact output is one
-command: `npm run demo:real`):
+Three real vercel/next.js failures, one command (`npm run demo:real`):
 
 ```text
 ▸ real-nx-prettier → regression (75) → PATCH [Moderate 68] guard=approve_with_review
@@ -43,13 +26,11 @@ stats: retrieval hit rate 3/3, avg confidence 71
 
 ### Try these
 
-- `npm run demo:real` — the three real cases above, with links to the runs.
-- `npm run demo:target` — the prettier case verified against a live sparse
-  clone of next.js at the failing commit (red → patch → green, for real).
-- `npm run dogfood` — a real local failure goes from exit 1 to exit 0.
-- `npm run demo -- --auto-approve` — includes the unsafe request that gets
-  blocked, with a safe alternative.
-- `npm run measure` — triage accuracy with vs without retrieval context.
+- `npm run demo:real`: the three real cases above, with links to the runs.
+- `npm run demo:target`: the prettier case verified on a sparse clone of next.js at the failing commit (red, patch, green).
+- `npm run dogfood`: a real local failure goes from exit 1 to exit 0.
+- `npm run demo -- --auto-approve`: includes the unsafe request that gets blocked, with a safe alternative.
+- `npm run measure`: triage accuracy with vs without retrieval.
 
 ## Worked example
 
@@ -65,8 +46,7 @@ ERROR: "prettier-check" exited with 1.
 FailProof extracts the file + assertion, retrieves the matching past
 incident, and calls it a regression at 75 confidence. Decide proposes
 `prettier --write` on that file; the guard holds it for human approval.
-Then `--target` mode proves it against a live sparse clone at the failing
-commit: exit 1 reproduced, patch applied, exit 0, one file ±1 line.
+`--target` mode then checks it for real: it fetches the failing commit into a sandbox clone (the upstream repo is never touched), reproduces exit 1 with the pinned prettier 3.10.2, applies the fix, and re-runs the check to get exit 0. The patch is one file, one line.
 
 ## Architecture
 
@@ -88,7 +68,7 @@ CI log → extract → retrieve → classify → decide → guard → verify →
 Every verdict records which stages ran `sie-live` vs `mock`. Classify stays
 rules-based on purpose: probes showed zero-shot text models scoring raw logs
 erratically, and flakiness is a history property (flake rates), not a text
-property — retrieval context still feeds it.
+property.
 
 ## Quickstart
 
@@ -127,8 +107,6 @@ Turbopack failure — all with links to the original runs.
 
 ## Measured numbers
 
-![FailProof close card: 100% vs 75%, 7/7 live verdicts](docs/img/close-card.png)
-
 | Metric | Result | How |
 |---|---|---|
 | Triage accuracy, 16 labeled, leave-one-out | **100% with retrieval vs 75% without** | mock, `npm run measure` |
@@ -137,15 +115,6 @@ Turbopack failure — all with links to the original runs.
 | Target verification (prettier) | exit 1 → patch → exit 0, 1 file ±1 line | live sparse clone @ failing sha |
 | Dogfood | exit 1 → quarantine → exit 0 | real local run |
 | Tests | 12/12 | `npm test` |
-
-## Target-repo verification
-
-`npm run demo:target` fetches the exact failing commit of vercel/next.js (sparse,
-shallow, blobless) into `.failproof/targets/`, reproduces the CI failure with the
-pinned prettier 3.6.2 (red), applies the proposed fix inside that sandbox clone only,
-and re-runs the same check (green). The upstream repo is never touched. Result:
-`real-nx-prettier` shows `verify=PASS (REAL)` with the reproduce, fix, and re-check
-evidence in the audit log.
 
 ## Safety
 
@@ -157,11 +126,9 @@ commands, mass quarantines. Every run writes a JSONL audit trail.
 
 ## Roadmap
 
-- [ ] Generate 7 voice clips ([script](video/VOICEOVER.md)) + record 2 live
-  clips ([shots](video/SHOTS.md)), render (`video/`), link video above.
-- [ ] Submit before Dec 7.
-- Stretch: target specs for more cases, CI dogfood with real PRs, more
-  hand-labeled real incidents for the accuracy number.
+- Record and link the demo video.
+- Submit before Dec 7.
+- Add target specs for the other real cases and more labeled real incidents for the accuracy number.
 
 ## License
 
