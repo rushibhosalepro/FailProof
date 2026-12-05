@@ -7,6 +7,7 @@ import type {
   Decision,
   DecisionAction,
   DimensionScore,
+  FailureKind,
   GuardResult,
   PastIncident,
   Proposal,
@@ -28,6 +29,26 @@ export const NEEDS_APPROVAL = [
   'modify source files',
   'push, deploy, or touch CI config',
 ];
+
+const ALLOWED_BY_KIND: Record<FailureKind, DecisionAction[]> = {
+  flaky: ['quarantine', 'escalate'],
+  regression: ['patch', 'escalate'],
+  dependency: ['patch', 'escalate'],
+  infra: ['escalate'],
+  unknown: ['escalate'],
+};
+
+function pickAllowedAction(
+  kind: FailureKind,
+  probs: Record<DecisionAction, number>,
+): { action: DecisionAction; override: string | null } {
+  const ranked = (Object.entries(probs) as [DecisionAction, number][]).sort((a, b) => b[1] - a[1]);
+  const top = ranked[0]?.[0] ?? 'escalate';
+  const allowed = ALLOWED_BY_KIND[kind];
+  if (allowed.includes(top)) return { action: top, override: null };
+  const fallback = ranked.find(([a]) => allowed.includes(a))?.[0] ?? 'escalate';
+  return { action: fallback, override: `${top} not allowed for ${kind}, used ${fallback}` };
+}
 
 export function confidenceLabel(confidence: number): ConfidenceLabel {
   if (confidence >= 80) return 'High';
@@ -161,13 +182,6 @@ export async function runPipeline(
 
   const extracted = await sie.extract(run.log);
   audit.record(run.id, 'extract', 'signature', extracted.value.testName ?? '(no test name)');
-  const classified = await sie.classify(run.log, extracted.value, history, true);
-  audit.record(
-    run.id,
-    'classify',
-    classified.value.kind,
-    `${classified.value.confidence} — ${classified.value.reasons.join('; ')}`,
-  );
 
   const query = [extracted.value.testName, extracted.value.file, extracted.value.assertion]
     .filter(Boolean)
@@ -175,12 +189,20 @@ export async function runPipeline(
   const retrieved = await sie.retrieve(query || extracted.value.raw.slice(0, 500), history);
   audit.record(run.id, 'retrieve', 'similar', `${retrieved.value.length} past incident(s)`);
 
+  const classified = sie.classify(run.log, extracted.value, history, true);
+  audit.record(
+    run.id,
+    'classify',
+    classified.value.kind,
+    `${classified.value.confidence} — ${classified.value.reasons.join('; ')}`,
+  );
+
   const decideCtx = retrieved.value[0]
     ? `similar: ${retrieved.value[0].incident.summary} (fix: ${retrieved.value[0].incident.fix})`
     : 'no similar past incident';
   const decided = await sie.decide(classified.value.kind, decideCtx);
-  const action = (Object.entries(decided.value).sort((a, b) => b[1] - a[1])[0]?.[0] ??
-    'escalate') as DecisionAction;
+  const picked = pickAllowedAction(classified.value.kind, decided.value);
+  const action = picked.action;
   const top = retrieved.value[0]?.score ?? 0;
   const dimensions: DimensionScore[] = [
     { name: 'signatureMatch', score: Math.round(top * 100), note: top > 0 ? 'top past incident' : 'no match found' },
@@ -212,7 +234,7 @@ export async function runPipeline(
     confidence,
     label: confidenceLabel(confidence),
     dimensions,
-    rationale: `${classified.value.kind} at ${classified.value.confidence} confidence; ${retrieved.value.length} similar past incident(s).`,
+    rationale: `${classified.value.kind} at ${classified.value.confidence} confidence; ${retrieved.value.length} similar past incident(s).${picked.override ? ` Policy: ${picked.override}.` : ''}`,
     proposal: buildProposal(action, run, extracted.value.testName ?? '(unknown test)', file),
     probabilities: decided.value,
   };

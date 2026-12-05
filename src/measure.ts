@@ -1,3 +1,4 @@
+import './env.js';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,10 +21,10 @@ async function main(): Promise<void> {
     const sig = mockExtract(text);
     const ctx = history.filter((_, j) => j !== i);
     const t0 = Date.now();
-    const on = await sie.classify(text, sig, ctx, true);
+    const on = sie.classify(text, sig, ctx, true);
     onMs += Date.now() - t0;
     const t1 = Date.now();
-    const off = await sie.classify(text, sig, ctx, false);
+    const off = sie.classify(text, sig, ctx, false);
     offMs += Date.now() - t1;
     if (on.value.kind === h.kind) onHits++;
     if (off.value.kind === h.kind) offHits++;

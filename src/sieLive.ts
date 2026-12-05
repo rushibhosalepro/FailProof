@@ -4,13 +4,7 @@
  */
 import { SIEClient } from '@superlinked/sie-sdk';
 import { SIE_MODELS } from './types.js';
-import type {
-  Classification,
-  DecisionAction,
-  ErrorSignature,
-  FailureKind,
-  PastIncident,
-} from './types.js';
+import type { DecisionAction, ErrorSignature, PastIncident } from './types.js';
 
 let client: SIEClient | null = null;
 
@@ -27,6 +21,26 @@ interface Entity {
   label: string;
   text: string;
   score: number;
+}
+
+interface Scored {
+  label: string;
+  score: number;
+}
+
+/** Classifier-style models answer in `classifications`; NER ones in `entities`. */
+function labelScores(res: unknown): Scored[] {
+  const single = (Array.isArray(res) ? res[0] : res) as {
+    classifications?: Scored[];
+    entities?: Entity[];
+  };
+  if (Array.isArray(single?.classifications) && single.classifications.length > 0) {
+    return single.classifications;
+  }
+  if (Array.isArray(single?.entities) && single.entities.length > 0) {
+    return single.entities.map((e) => ({ label: e.label, score: e.score }));
+  }
+  return [];
 }
 
 export async function liveExtract(log: string): Promise<ErrorSignature> {
@@ -48,8 +62,11 @@ export async function liveExtract(log: string): Promise<ErrorSignature> {
   };
   const code = pick('error code');
   const parsed = code ? Number.parseInt(code.replace(/\D/g, ''), 10) : Number.NaN;
+  const rawName = pick('test name');
+  const testName =
+    rawName && !/^\d+\s+\w+$/.test(rawName.trim()) && rawName.trim().length >= 3 ? rawName : undefined;
   return {
-    testName: pick('test name'),
+    testName,
     file: pick('file path'),
     assertion: pick('assertion'),
     moduleName: pick('module name'),
@@ -116,40 +133,6 @@ export async function liveRetrieve(
   return out;
 }
 
-const CLASSIFY_LABELS = [
-  'flaky test',
-  'code regression',
-  'infrastructure failure',
-  'dependency failure',
-  'unknown',
-] as const;
-
-const KIND_BY_LABEL: Record<string, FailureKind> = {
-  'flaky test': 'flaky',
-  'code regression': 'regression',
-  'infrastructure failure': 'infra',
-  'dependency failure': 'dependency',
-  unknown: 'unknown',
-};
-
-export async function liveClassify(text: string): Promise<Classification> {
-  const res = (await getClient().extract(
-    SIE_MODELS.classify,
-    { text: text.slice(0, 8000) },
-    { labels: [...CLASSIFY_LABELS], threshold: 0 },
-  )) as { entities?: Entity[] };
-  const single = Array.isArray(res) ? (res[0] as { entities?: Entity[] }) : res;
-  const entities = single.entities ?? [];
-  if (entities.length === 0) throw new Error('classifier returned no labels');
-  const best = [...entities].sort((a, b) => b.score - a.score)[0];
-  const kind = KIND_BY_LABEL[best.label] ?? 'unknown';
-  return {
-    kind,
-    confidence: Math.round(best.score * 100),
-    reasons: [`SIE ${SIE_MODELS.classify}: ${best.label} ${best.score.toFixed(2)}`],
-  };
-}
-
 const DECIDE_LABELS = ['patch code', 'quarantine test', 'escalate to human'] as const;
 
 export async function liveDecide(
@@ -161,10 +144,9 @@ export async function liveDecide(
     { text: `${kind}\n${context}`.slice(0, 4000) },
     { labels: [...DECIDE_LABELS], threshold: 0 },
   )) as { entities?: Entity[] };
-  const single = Array.isArray(res) ? (res[0] as { entities?: Entity[] }) : res;
-  const entities = single.entities ?? [];
-  if (entities.length === 0) throw new Error('decide returned no options');
-  const byLabel = new Map(entities.map((e) => [e.label, e.score]));
+  const scored = labelScores(res);
+  if (scored.length === 0) throw new Error('decide returned no options');
+  const byLabel = new Map(scored.map((e) => [e.label, e.score]));
   const patch = byLabel.get('patch code') ?? 0;
   const quarantine = byLabel.get('quarantine test') ?? 0;
   const escalate = byLabel.get('escalate to human') ?? 0;

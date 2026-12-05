@@ -19,17 +19,19 @@ Infer-a-Thon (Superlinked × GeekRoom) · Track 2: Agentic Engineering.
 ## What it does
 
 FailProof ingests a failed CI run and walks it through eight stages: ingest,
-extract the error signature, classify the failure (flaky / regression / infra /
-dependency / unknown), retrieve similar past incidents, decide (patch /
-quarantine / escalate) with a weighted confidence score, guard every proposal
-against a blocklist with human approval for patches, verify by re-running
-tests, and write a report plus a full JSONL audit trail.
+extract the error signature, retrieve similar past incidents, classify the
+failure from signal rules plus flake-rate history (flaky / regression /
+infra / dependency / unknown), decide (patch / quarantine / escalate) with a
+weighted confidence
+score, guard every proposal against a blocklist with human approval for
+patches, verify by re-running tests, and write a report plus a full JSONL
+audit trail.
 
 ## How it works
 
 ```text
-CI log → extract → classify → retrieve → decide → guard → verify → report+audit
-           SIE       SIE        SIE        SIE      SIE+policy   tests    md/json/jsonl
+CI log → extract → retrieve → classify → decide → guard → verify → report+audit
+           SIE       SIE        rules      SIE      SIE+policy  tests    md/json/jsonl
 ```
 
 ## SIE map
@@ -38,14 +40,17 @@ CI log → extract → classify → retrieve → decide → guard → verify →
 |---|---|---|---|
 | extract | structured extraction | `fastino/gliner2-large-v1` | live, mock fallback |
 | retrieve | embeddings + rerank | `BAAI/bge-m3` + `Qwen/Qwen3-Reranker-4B` | live, mock fallback |
-| classify | classify | `knowledgator/gliclass-large-v3.0` | live, mock fallback |
-| decide | decide | `convaiinnovations/laya` | live, mock fallback |
+| classify | rules + flake-rate history | — (deterministic by design) | always local |
+| decide | decide | `fastino/GLiNER2.5-Decide` | live, mock fallback |
 | guard | guard | `Qwen/Qwen3Guard-Gen-4B` | live, mock fallback |
 
-SIE is the inference core: every stage calls SIE first and falls back to the
-deterministic mock only if live fails. Every verdict records which stages ran
-live vs mock. Mock mode runs offline with zero API cost; live mode needs
-`SIE_API_KEY` (get one at
+SIE is the inference core: extract, retrieve, decide, and guard call SIE
+first and fall back to the deterministic mock only if live fails. Classify
+stays rules-based on purpose: probes showed zero-shot text models scoring raw
+logs erratically, and flakiness is a history property (flake rates), not a
+text property — retrieval context still feeds it. Every verdict records which
+stages ran live vs mock. Mock mode runs offline with zero API cost; live mode
+needs `SIE_API_KEY` (get one at
 [console.superlinked.com](https://console.superlinked.com/console/keys)).
 
 ## Quickstart
@@ -87,6 +92,9 @@ vercel/next.js, trimmed to the failure window, ANSI stripped):
 - Triage accuracy (16 labeled incidents, leave-one-out): **100% with
   retrieval vs 75% without**.
 - Real-data demo: retrieval hit rate 2/2, avg confidence 78.
+- Live SIE run (`SIE_MODE=live`): 6/6 correct verdicts, avg confidence 80
+  (synthetic) / 81 (real); extract, retrieve, decide, guard live on every
+  case, classify deterministic by design.
 - Dogfood: real exit-1 failure, quarantine verdict, real exit-0 rerun.
 
 ## Safety

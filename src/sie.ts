@@ -138,11 +138,12 @@ export class FailProofSIE {
     liveFn: () => Promise<T>,
     mockFn: () => T,
     model?: string,
+    successNote?: string,
   ): Promise<{ value: T; meta: StageMeta }> {
     if (this.mode === 'live') {
       try {
         const value = await liveFn();
-        return { value, meta: { source: 'sie-live', model } };
+        return { value, meta: { source: 'sie-live', model, note: successNote } };
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         return { value: mockFn(), meta: { source: 'mock', note: `live failed, mock fallback: ${msg}` } };
@@ -157,20 +158,43 @@ export class FailProofSIE {
 
   extract(log: string) {
     return this.withFallback<ErrorSignature>(
-      async () => (await this.live()).liveExtract(log),
+      async () => {
+        const live = await (await this.live()).liveExtract(log);
+        const mock = mockExtract(log);
+        return {
+          testName: live.testName ?? mock.testName,
+          file: live.file ?? mock.file,
+          line: live.line ?? mock.line,
+          assertion: live.assertion ?? mock.assertion,
+          exitCode: live.exitCode ?? mock.exitCode,
+          moduleName: live.moduleName ?? mock.moduleName,
+          raw: log.trim().slice(0, 2000),
+        };
+      },
       () => mockExtract(log),
       SIE_MODELS.extract,
+      'live spans, mock gap-fill',
     );
   }
 
-  classify(log: string, sig: ErrorSignature, history: PastIncident[], useRetrieval: boolean) {
+  /**
+   * Deterministic triage: signal rules over the log plus flake rates from
+   * history. Deliberately not a zero-shot model call — probes showed text
+   * classifiers score raw logs erratically, and flakiness is a history
+   * property no single log contains. Retrieval still feeds this stage
+   * (flake rates), which `npm run measure` quantifies.
+   */
+  classify(
+    log: string,
+    sig: ErrorSignature,
+    history: PastIncident[],
+    useRetrieval: boolean,
+  ): { value: Classification; meta: StageMeta } {
     const ctx = useRetrieval ? history : [];
-    const text = [sig.testName, sig.file, sig.assertion, log.slice(0, 4000)].filter(Boolean).join('\n');
-    return this.withFallback<Classification>(
-      async () => (await this.live()).liveClassify(text),
-      () => mockClassify(log, sig, ctx),
-      SIE_MODELS.classify,
-    );
+    return {
+      value: mockClassify(log, sig, ctx),
+      meta: { source: 'mock', note: 'rules + flake-rate history (deterministic by design)' },
+    };
   }
 
   retrieve(query: string, history: PastIncident[]) {

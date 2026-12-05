@@ -10,8 +10,8 @@ export const SIE_MODELS = {
   embed: 'BAAI/bge-m3',
   rerank: 'Qwen/Qwen3-Reranker-4B',
   extract: 'fastino/gliner2-large-v1',
-  classify: 'knowledgator/gliclass-large-v3.0',
-  decide: 'convaiinnovations/laya',
+  classify: 'MoritzLaurer/deberta-v3-large-zeroshot-v2.0',
+  decide: 'fastino/GLiNER2.5-Decide',
   guard: 'Qwen/Qwen3Guard-Gen-4B',
 } as const;
 
