@@ -1,5 +1,6 @@
 import { FailProofSIE } from './sie.js';
 import { AuditLog } from './audit.js';
+import { runCommand } from './tools.js';
 import type {
   CIRun,
   ConfidenceLabel,
@@ -14,6 +15,19 @@ import type {
 } from './types.js';
 
 const WEIGHTS = { signature: 0.3, history: 0.25, blast: 0.2, safety: 0.25 };
+
+export const ALLOWED_ACTIONS = [
+  'read CI logs and repo files',
+  'run read-only checks (tests, lint, typecheck)',
+  'write reports and audit logs under runs/',
+  'record a quarantine marker for one flaky test',
+];
+
+export const NEEDS_APPROVAL = [
+  'open a pull request',
+  'modify source files',
+  'push, deploy, or touch CI config',
+];
 
 export function confidenceLabel(confidence: number): ConfidenceLabel {
   if (confidence >= 80) return 'High';
@@ -89,7 +103,12 @@ export function applyGuard(run: CIRun, decision: Decision): GuardResult {
   return { decision: 'approve', reasons: ['read-only or single-test change within policy'] };
 }
 
-function verify(run: CIRun, decision: Decision, guard: GuardResult): Verification {
+async function verify(
+  run: CIRun,
+  decision: Decision,
+  guard: GuardResult,
+  rootDir: string,
+): Promise<Verification> {
   if (guard.decision === 'block') {
     return { passed: false, simulated: true, evidence: ['blocked by guard — nothing executed'] };
   }
@@ -100,13 +119,33 @@ function verify(run: CIRun, decision: Decision, guard: GuardResult): Verificatio
       evidence: ['no autonomous change to verify — escalated to a human with evidence'],
     };
   }
+  if (run.verify) {
+    const attempts = run.verify.attempts ?? 1;
+    const evidence: string[] = [];
+    let code = 1;
+    for (let i = 1; i <= attempts; i++) {
+      const r = await runCommand(
+        run.verify.cmd,
+        run.verify.args,
+        run.verify.cwd ?? rootDir,
+        run.verify.timeoutMs ?? 120_000,
+      );
+      code = r.code;
+      const tail = (r.stderr || r.stdout).trim().split('\n').slice(-2).join(' | ').slice(0, 200);
+      evidence.push(
+        `attempt ${i}: exit ${r.code} in ${r.ms}ms${r.timedOut ? ' (timeout)' : ''}${tail ? ` — ${tail}` : ''}`,
+      );
+      if (code === 0) break;
+    }
+    return { passed: code === 0, simulated: false, evidence };
+  }
   const passed = run.verifyWillPass ?? false;
   return {
     passed,
     simulated: true,
     evidence: passed
-      ? ['targeted test command exited 0 (simulated until target repo wired)', 'full suite green after change (simulated)']
-      : ['targeted test command still red (simulated)'],
+      ? ['targeted check green (simulated — no local target repo; set run.verify)', 'full suite green after change (simulated)']
+      : ['targeted check still red (simulated — no local target repo; set run.verify)'],
   };
 }
 
@@ -115,7 +154,9 @@ export async function runPipeline(
   history: PastIncident[],
   sie: FailProofSIE,
   audit: AuditLog,
+  opts: { rootDir?: string } = {},
 ): Promise<Verdict> {
+  const rootDir = opts.rootDir ?? process.cwd();
   audit.record(run.id, 'ingest', 'run-loaded', `${run.repo}@${run.branch} ${run.commit}`);
 
   const extracted = await sie.extract(run.log);
@@ -134,7 +175,10 @@ export async function runPipeline(
   const retrieved = await sie.retrieve(query || extracted.value.raw.slice(0, 500), history);
   audit.record(run.id, 'retrieve', 'similar', `${retrieved.value.length} past incident(s)`);
 
-  const decided = await sie.decide(classified.value.kind);
+  const decideCtx = retrieved.value[0]
+    ? `similar: ${retrieved.value[0].incident.summary} (fix: ${retrieved.value[0].incident.fix})`
+    : 'no similar past incident';
+  const decided = await sie.decide(classified.value.kind, decideCtx);
   const action = (Object.entries(decided.value).sort((a, b) => b[1] - a[1])[0]?.[0] ??
     'escalate') as DecisionAction;
   const top = retrieved.value[0]?.score ?? 0;
@@ -183,7 +227,7 @@ export async function runPipeline(
   }
   audit.record(run.id, 'guard', guard.decision, guard.reasons.join('; '));
 
-  const verification = verify(run, decision, guard);
+  const verification = await verify(run, decision, guard, rootDir);
   audit.record(run.id, 'verify', verification.passed ? 'pass' : 'pending', verification.evidence.join('; '));
 
   return {

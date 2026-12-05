@@ -6,6 +6,8 @@
   "license": "MIT",
   "scripts": {
     "demo": "tsx src/index.ts",
+    "demo:real": "tsx src/index.ts demo/real/cases.json demo/real/history.json --auto-approve",
+    "dogfood": "tsx scripts/dogfood.ts",
     "measure": "tsx src/measure.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"tests/**/*.test.ts\""

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "real-nx-prettier",
+    "repo": "vercel/next.js",
+    "branch": "pr-head",
+    "commit": "1d0a955dbb31e2c9094240cbaabac07313a7f436",
+    "logFile": "demo/real/nx_prettier_excerpt.log",
+    "runUrl": "https://github.com/vercel/next.js/actions/runs/47456416441/job/145471610116",
+    "source": "gh run view --job 145471610116 --log, trimmed window, ANSI stripped",
+    "verifyWillPass": false
+  },
+  {
+    "id": "real-nx-artifact",
+    "repo": "vercel/next.js",
+    "branch": "canary-schedule",
+    "commit": "1f07da49ee78b9edb78d96e717a70ae51a319d4c",
+    "logFile": "demo/real/nx_artifact_excerpt.log",
+    "runUrl": "https://github.com/vercel/next.js/actions/runs/47482066642/job/145555296722",
+    "source": "gh run view --job 145555296722 --log, trimmed window, ANSI stripped",
+    "verifyWillPass": false
+  }
+]

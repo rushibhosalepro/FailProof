@@ -1,0 +1,8 @@
+[
+  { "id": "r1", "kind": "regression", "signature": "prettier-check turbopackSeedCacheFromWorktree.mdx", "summary": "prettier --check failed: Code style issues in turbopackSeedCacheFromWorktree.mdx, exit code 1.", "fix": "Run prettier --write on the file." },
+  { "id": "r2", "kind": "infra", "signature": "Artifact not found for name: next-swc-aarch64-unknown-linux-gnu", "summary": "Unable to download artifact(s) during integration build setup.", "fix": "Re-run the build-native job to re-upload the artifact, then retry." },
+  { "id": "r3", "kind": "unknown", "signature": "Rspack integration test matrix failures", "summary": "Many integration shards failed on a scheduled canary run.", "fix": "See run 47482066642; cause per shard." },
+  { "id": "r4", "kind": "unknown", "signature": "PR CI Comment workflow_run failure", "summary": "PR CI Comment workflow failed on a docs PR.", "fix": "Unknown; rerun." },
+  { "id": "r5", "kind": "unknown", "signature": "turbo-tasks-backend mixed results", "summary": "Same PR title shows success and failure across workflows.", "fix": "Unknown; compare workflow scopes." },
+  { "id": "r6", "kind": "unknown", "signature": "docs PR lint gate red", "summary": "Lint job failed on a documentation change.", "fix": "Unknown; inspect lint step." }
+]

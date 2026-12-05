@@ -15,6 +15,14 @@ export const SIE_MODELS = {
   guard: 'Qwen/Qwen3Guard-Gen-4B',
 } as const;
 
+export interface VerifySpec {
+  cmd: string;
+  args: string[];
+  cwd?: string;
+  attempts?: number;
+  timeoutMs?: number;
+}
+
 export interface CIRun {
   id: string;
   repo: string;
@@ -23,8 +31,14 @@ export interface CIRun {
   log: string;
   /** Free-text instruction a human gave the agent. Guarded, never trusted. */
   requestedAction?: string;
-  /** Scaffold-only: simulated verification outcome until a target repo is wired. */
+  /** Real verification: actually run this command. Absent => simulated. */
+  verify?: VerifySpec;
+  /** Simulated verification outcome, used only when verify is absent. */
   verifyWillPass?: boolean;
+  /** Provenance for real cases (JSON may carry logFile instead of inline log). */
+  logFile?: string;
+  runUrl?: string;
+  source?: string;
 }
 
 export interface ErrorSignature {

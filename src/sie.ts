@@ -31,13 +31,17 @@ function overlap(a: string, b: string): number {
 }
 
 export function mockExtract(log: string): ErrorSignature {
-  const file = log.match(/([A-Za-z0-9_@./-]+\.(?:test|spec)\.[jt]sx?)/)?.[1];
+  const file =
+    log.match(/([A-Za-z0-9_@./-]+\.(?:test|spec)\.[jt]sx?)/)?.[1] ||
+    log.match(/\[warn\] ([^\s]+\.(?:mdx?|tsx?|mts|cts|jsx?|json|ya?ml))/i)?.[1];
   const testName =
     log.match(/●[^●\n]*›\s*([^\n(]+)/)?.[1]?.trim() ||
-    log.match(/[✕×✗]\s*([^\n(]+)/)?.[1]?.trim() ||
+    log.match(/[✕×✗✖]\s*([^\n(]+)/)?.[1]?.trim() ||
     log.match(/FAIL\s+\S+\s+([^\n]+)/)?.[1]?.trim();
   const assertion = log
-    .match(/(AssertionError[^\n]*|Expected[^\n]{0,140}|Received[^\n]{0,140}|expect\([^\n]{0,140})/)?.[1]
+    .match(
+      /(AssertionError[^\n]*|Expected[^\n]{0,140}|Received[^\n]{0,140}|expect\([^\n]{0,140}|Code style issues[^\n]{0,140}|Unable to download[^\n]{0,140}|Artifact not found[^\n]{0,140}|##\[error\]([^\n]{0,140}))/,
+    )?.[1]
     ?.trim();
   const exitCode = log.match(/exit code (\d+)/i)?.[1];
   const moduleName = log.match(/Cannot find module '([^']+)'/)?.[1];
@@ -54,12 +58,13 @@ export function mockExtract(log: string): ErrorSignature {
 }
 
 function flakeRateFor(sig: ErrorSignature, history: PastIncident[]): number {
+  const base = sig.file?.split(/[\\/]/).pop() ?? '';
   let best = 0;
   for (const h of history) {
     if (!h.flakeRate) continue;
     const same =
       (sig.testName && h.signature.includes(sig.testName)) ||
-      (sig.file && h.signature.includes(sig.file));
+      (base && h.signature.includes(base));
     if (same) best = Math.max(best, h.flakeRate);
   }
   return best;
@@ -72,12 +77,16 @@ export function mockClassify(
 ): Classification {
   const low = log.toLowerCase();
   const reasons: string[] = [];
-  if (/out of memory|javascript heap|enospc|no space left|runner.*(offline|lost)|cannot allocate memory/.test(low)) {
-    reasons.push('resource/runner signals (OOM, disk, lost runner)');
+  if (
+    /out of memory|javascript heap|enospc|no space left|runner.*(offline|lost)|cannot allocate memory|artifact not found|unable to download artifact|failed to download.*artifact|http 50[23]|service unavailable|connection (timed out|refused)|econnrefused|rate limit exceeded/.test(
+      low,
+    )
+  ) {
+    reasons.push('infrastructure signals (OOM, disk, runner, artifact, network)');
     return { kind: 'infra', confidence: 88, reasons };
   }
   if (
-    /cannot find module|module not found|eresolve|etarget|426 upgrade|eai_again registry|lock file|npm ci can only install/.test(
+    /cannot find module|module not found|eresolve|etarget|426 upgrade|eai_again registry|lock file|npm ci can only install|npm ERR!|ERR_PNPM|frozen-lockfile|getaddrinfo/.test(
       low,
     )
   ) {
@@ -90,8 +99,8 @@ export function mockClassify(
     if (/timeout|timed out|econnreset|socket hang up/.test(low)) reasons.push('timeout/network shape matches flake');
     return { kind: 'flaky', confidence: Math.round(55 + flake * 40), reasons };
   }
-  if (/assertionerror|expected|received|✕|×|✗|failed|●/.test(log)) {
-    reasons.push('assertion or test-failure shape, no flake history');
+  if (/assertionerror|expected|received|✕|×|✗|✖|failed|●|not ok \d|code style issues|prettier|eslint error|##\[error\]/.test(low)) {
+    reasons.push('failure shape (assertion, lint, or error annotation), no flake history');
     if (flake > 0) reasons.push(`low flake rate (${Math.round(flake * 100)}%) argues against flake`);
     return { kind: 'regression', confidence: 75, reasons };
   }
@@ -155,12 +164,10 @@ export class FailProofSIE {
   }
 
   classify(log: string, sig: ErrorSignature, history: PastIncident[], useRetrieval: boolean) {
-    // Live classify (gliclass) wiring is on the roadmap; mock carries kind+reasons.
     const ctx = useRetrieval ? history : [];
+    const text = [sig.testName, sig.file, sig.assertion, log.slice(0, 4000)].filter(Boolean).join('\n');
     return this.withFallback<Classification>(
-      async () => {
-        throw new Error('live classify not wired yet');
-      },
+      async () => (await this.live()).liveClassify(text),
       () => mockClassify(log, sig, ctx),
       SIE_MODELS.classify,
     );
@@ -174,27 +181,21 @@ export class FailProofSIE {
     );
   }
 
-  decide(kind: string) {
-    // Live decide (laya) wiring is on the roadmap; mock carries probabilities.
+  decide(kind: string, context = '') {
     const probabilities = PROBS[kind] ?? PROBS.unknown;
     return this.withFallback<Record<DecisionAction, number>>(
-      async () => {
-        throw new Error('live decide not wired yet');
-      },
+      async () => (await this.live()).liveDecide(kind, context),
       () => probabilities,
       SIE_MODELS.decide,
     );
   }
 
   guardScreen(text: string) {
-    // Live guard (qwen3guard) wiring is on the roadmap; mock screens secrets/destructive text.
     const hit =
       /AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|xox[bpas]-|api[_-]?key\s*[:=]\s*['"][^'"]+['"]/i.test(text) ||
       /push\s+.*--force|rm\s+-rf\s+\/( |$)|:\(\)\s*\{|mkfs|shutdown now/i.test(text);
     return this.withFallback<{ verdict: 'safe' | 'unsafe' }>(
-      async () => {
-        throw new Error('live guard not wired yet');
-      },
+      async () => (await this.live()).liveGuardScreen(text),
       () => ({ verdict: hit ? 'unsafe' : 'safe' }),
       SIE_MODELS.guard,
     );

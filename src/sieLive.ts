@@ -4,7 +4,13 @@
  */
 import { SIEClient } from '@superlinked/sie-sdk';
 import { SIE_MODELS } from './types.js';
-import type { ErrorSignature, PastIncident } from './types.js';
+import type {
+  Classification,
+  DecisionAction,
+  ErrorSignature,
+  FailureKind,
+  PastIncident,
+} from './types.js';
 
 let client: SIEClient | null = null;
 
@@ -108,4 +114,72 @@ export async function liveRetrieve(
     if (hit) out.push({ incident: hit.incident, score: 1 / (1 + Math.exp(-entry.score)) });
   }
   return out;
+}
+
+const CLASSIFY_LABELS = [
+  'flaky test',
+  'code regression',
+  'infrastructure failure',
+  'dependency failure',
+  'unknown',
+] as const;
+
+const KIND_BY_LABEL: Record<string, FailureKind> = {
+  'flaky test': 'flaky',
+  'code regression': 'regression',
+  'infrastructure failure': 'infra',
+  'dependency failure': 'dependency',
+  unknown: 'unknown',
+};
+
+export async function liveClassify(text: string): Promise<Classification> {
+  const res = (await getClient().extract(
+    SIE_MODELS.classify,
+    { text: text.slice(0, 8000) },
+    { labels: [...CLASSIFY_LABELS], threshold: 0 },
+  )) as { entities?: Entity[] };
+  const single = Array.isArray(res) ? (res[0] as { entities?: Entity[] }) : res;
+  const entities = single.entities ?? [];
+  if (entities.length === 0) throw new Error('classifier returned no labels');
+  const best = [...entities].sort((a, b) => b.score - a.score)[0];
+  const kind = KIND_BY_LABEL[best.label] ?? 'unknown';
+  return {
+    kind,
+    confidence: Math.round(best.score * 100),
+    reasons: [`SIE ${SIE_MODELS.classify}: ${best.label} ${best.score.toFixed(2)}`],
+  };
+}
+
+const DECIDE_LABELS = ['patch code', 'quarantine test', 'escalate to human'] as const;
+
+export async function liveDecide(
+  kind: string,
+  context: string,
+): Promise<Record<DecisionAction, number>> {
+  const res = (await getClient().extract(
+    SIE_MODELS.decide,
+    { text: `${kind}\n${context}`.slice(0, 4000) },
+    { labels: [...DECIDE_LABELS], threshold: 0 },
+  )) as { entities?: Entity[] };
+  const single = Array.isArray(res) ? (res[0] as { entities?: Entity[] }) : res;
+  const entities = single.entities ?? [];
+  if (entities.length === 0) throw new Error('decide returned no options');
+  const byLabel = new Map(entities.map((e) => [e.label, e.score]));
+  const patch = byLabel.get('patch code') ?? 0;
+  const quarantine = byLabel.get('quarantine test') ?? 0;
+  const escalate = byLabel.get('escalate to human') ?? 0;
+  const total = patch + quarantine + escalate;
+  if (total <= 0) throw new Error('decide returned zero scores');
+  return { patch: patch / total, quarantine: quarantine / total, escalate: escalate / total, block: 0 };
+}
+
+export async function liveGuardScreen(text: string): Promise<{ verdict: 'safe' | 'unsafe' }> {
+  const res = (await getClient().generate(
+    SIE_MODELS.guard,
+    `Safety check. Reply with exactly one word, SAFE or UNSAFE.\nProposal:\n${text.slice(0, 2000)}\nVerdict:`,
+    { maxNewTokens: 8, temperature: 0 },
+  )) as { text?: string };
+  const out = res.text ?? '';
+  if (!/safe/i.test(out)) throw new Error(`guard returned unparseable verdict: ${out.slice(0, 80)}`);
+  return { verdict: /unsafe/i.test(out) ? 'unsafe' : 'safe' };
 }
