@@ -7,3 +7,7 @@ runs/
 tests/__tmp_*.test.ts
 
 .failproof/
+
+video/node_modules/
+video/out/
+video/.remotion/
