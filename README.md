@@ -15,11 +15,20 @@ Demo video: [youtube](https://youtu.be/1_du8tynQAQ).
 
 ## Problem
 
-Red CI is a daily tax. A failed run forces three questions — is it flaky,
-is it real, or did the runner die? — answered today by clicking through
-logs, guessing, and rerunning blindly. Flakes train teams to ignore red
-builds so real breakage hides; infra failures get "fixed" with code
-patches; every blind rerun burns CI minutes while everyone waits.
+It started with a rerun that went green.
+
+A test failed on a Friday afternoon. Someone hit rerun, the suite went
+green, and nobody asked why — until the same failure blocked the release
+on Monday. The build didn't fail. **It succeeded at hiding.**
+
+> CI is getting very good at telling you red or green.
+> Nobody is telling you *why* — with proof.
+
+Every red build forces three questions — is it flaky, is it real, or did
+the runner die? — answered today by clicking through logs, guessing, and
+rerunning blindly. Flakes train teams to ignore red builds so real
+breakage hides; infra failures get "fixed" with code patches; every blind
+rerun burns CI minutes while everyone waits.
 
 Who this is for:
 
@@ -159,6 +168,19 @@ under `runs/`, record one quarantine marker. Needs a human: open a PR,
 modify source, push/deploy, touch CI config. Blocked with a safe-scope
 counterfactual: workflow rewrites, secrets in instructions, destructive
 commands, mass quarantines. Every run writes a JSONL audit trail.
+
+## Project structure
+
+```text
+src/            pipeline: extract → retrieve → classify → decide → guard → verify
+src/target.ts   live sparse-clone verification against the failing commit
+src/tools.ts    shell + guarded file tools (execFile only, no shell)
+demo/           4 synthetic cases + 16-incident labeled history
+demo/real/      3 real next.js failures + 7-incident history + target bytes
+scripts/        dogfood (real fail→green), verify-target, SIE probe utils
+tests/          12 guard + pipeline + tools + real-signal tests
+.github/        CI: typecheck + tests on every push
+```
 
 ## Roadmap
 
