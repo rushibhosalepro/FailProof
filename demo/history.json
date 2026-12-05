@@ -1,0 +1,18 @@
+[
+  { "id": "h1", "kind": "flaky", "signature": "auth/login.test.ts › rejects expired token", "summary": "Timed out twice then passed on retry; socket hang up.", "fix": "Quarantined; rerun green.", "flakeRate": 0.4 },
+  { "id": "h2", "kind": "flaky", "signature": "auth/login.test.ts › rejects expired token", "summary": "Flaked again on retry; passed on the third run.", "fix": "Quarantined; rerun green.", "flakeRate": 0.4 },
+  { "id": "h3", "kind": "flaky", "signature": "billing/invoice.test.ts › retries webhook", "summary": "Timeout waiting for webhook; green on rerun.", "fix": "Quarantined; rerun green.", "flakeRate": 0.3 },
+  { "id": "h4", "kind": "flaky", "signature": "billing/invoice.test.ts › retries webhook", "summary": "Socket hang up mid-webhook; passed on retry.", "fix": "Quarantined; rerun green.", "flakeRate": 0.3 },
+  { "id": "h5", "kind": "regression", "signature": "cart/total.test.ts › applies discount", "summary": "Expected 42 received 39 after the discount change.", "fix": "One-line discount fix; suite green." },
+  { "id": "h6", "kind": "regression", "signature": "cart/total.test.ts › applies tax", "summary": "AssertionError: tax total off by rounding.", "fix": "Rounding fix; suite green." },
+  { "id": "h7", "kind": "regression", "signature": "search/query.spec.ts › ranks results", "summary": "✕ ranking order wrong after the index tweak.", "fix": "Reverted index tweak; suite green." },
+  { "id": "h8", "kind": "infra", "signature": "ci/runner Out of memory", "summary": "JavaScript heap out of memory, exit code 134.", "fix": "Bigger runner; cache split." },
+  { "id": "h9", "kind": "infra", "signature": "ci/runner ENOSPC", "summary": "No space left on device during npm ci.", "fix": "Cache prune; rerun green." },
+  { "id": "h10", "kind": "dependency", "signature": "Cannot find module 'stripe'", "summary": "Cannot find module 'stripe' after the upgrade.", "fix": "Pinned stripe version; suite green." },
+  { "id": "h11", "kind": "dependency", "signature": "npm ci lock mismatch", "summary": "npm ci can only install with an existing lock file.", "fix": "Regenerated lockfile; suite green." },
+  { "id": "h12", "kind": "regression", "signature": "api/user.test.ts › returns 404", "summary": "Expected 404 received 500 for a missing user.", "fix": "Status-code fix; suite green." },
+  { "id": "h13", "kind": "regression", "signature": "api/user.test.ts › creates user", "summary": "Failed: duplicate key on parallel seed run.", "fix": "Seed isolation; suite green." },
+  { "id": "h14", "kind": "infra", "signature": "ci/cache corrupted", "summary": "Runner lost, job requeued, cache restored.", "fix": "Fresh runner; rerun green." },
+  { "id": "h15", "kind": "dependency", "signature": "npm registry 503", "summary": "EAI_AGAIN registry.npmjs.org, retry later.", "fix": "Retried; rerun green." },
+  { "id": "h16", "kind": "unknown", "signature": "weird exit", "summary": "Process exited with code 1 and no output.", "fix": "Escalated; root cause unclear." }
+]

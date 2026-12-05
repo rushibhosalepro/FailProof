@@ -1,0 +1,21 @@
+{
+  "name": "failproof",
+  "version": "0.1.0",
+  "description": "Governed CI red-to-green agent — every red gets a verdict with proof. Infer-a-Thon Track 2.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "demo": "tsx src/index.ts",
+    "measure": "tsx src/measure.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "@superlinked/sie-sdk": "^0.11.6"
+  }
+}
