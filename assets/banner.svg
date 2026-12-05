@@ -1,20 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-label="FailProof: every red CI run gets a verdict with proof">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-label="FailProof: every red CI run gets a verdict with proof">
   <title>FailProof</title>
-  <rect width="1200" height="260" fill="#0d1117"/>
-  <g font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="22">
-    <text x="48" y="64" font-size="34" font-weight="700" fill="#e6edf3">FailProof</text>
-    <text x="215" y="64" font-size="22" fill="#8b949e">every red CI run gets a verdict with proof</text>
-    <text x="48" y="124" fill="#e6edf3">real-nx-prettier</text>
-    <text x="360" y="124" fill="#8b949e">regression</text>
-    <text x="540" y="124" fill="#d29922">PATCH</text>
-    <text x="680" y="124" fill="#3fb950">verified: exit 1 to exit 0</text>
-    <text x="48" y="164" fill="#e6edf3">real-nx-artifact</text>
-    <text x="360" y="164" fill="#8b949e">infra</text>
-    <text x="540" y="164" fill="#58a6ff">ESCALATE</text>
-    <text x="680" y="164" fill="#8b949e">no change, evidence attached</text>
-    <text x="48" y="204" fill="#e6edf3">real-nx-turbo-test</text>
-    <text x="360" y="204" fill="#8b949e">regression</text>
-    <text x="540" y="204" fill="#d29922">PATCH</text>
-    <text x="680" y="204" fill="#8b949e">held for human approval</text>
+  <rect width="1200" height="280" fill="#09090b"/>
+  <text x="48" y="72" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="600" fill="#fafafa">FailProof</text>
+  <text x="48" y="104" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#a1a1aa">Every red CI run gets a verdict with proof.</text>
+  <line x1="48" y1="132" x2="1152" y2="132" stroke="#27272a" stroke-width="1"/>
+  <g font-family="'JetBrains Mono', Consolas, Menlo, monospace" font-size="19">
+    <text x="48" y="174" fill="#e4e4e7">real-nx-prettier</text>
+    <text x="340" y="174" fill="#71717a">regression</text>
+    <text x="520" y="174" fill="#fbbf24">patch</text>
+    <text x="660" y="174" fill="#34d399">verified, exit 1 to exit 0</text>
+    <text x="48" y="210" fill="#e4e4e7">real-nx-artifact</text>
+    <text x="340" y="210" fill="#71717a">infra</text>
+    <text x="520" y="210" fill="#a78bfa">escalate</text>
+    <text x="660" y="210" fill="#71717a">no change, evidence attached</text>
+    <text x="48" y="246" fill="#e4e4e7">real-nx-turbo-test</text>
+    <text x="340" y="246" fill="#71717a">regression</text>
+    <text x="520" y="246" fill="#fbbf24">patch</text>
+    <text x="660" y="246" fill="#71717a">held for human approval</text>
   </g>
 </svg>
