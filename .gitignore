@@ -3,4 +3,5 @@ dist/
 runs/
 .env
 *.log
+!demo/real/*.log
 tests/__tmp_*.test.ts

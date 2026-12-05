@@ -1,0 +1,42 @@
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8111913Z   VERCEL_ADAPTER_TEST_TEAM: vtest314-next-adapter-e2e-tests
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8112416Z   VERCEL_TURBOPACK_TEST_TOKEN: ***
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8112735Z   VERCEL_TURBOPACK_TEST_TEAM: vtest314-next-turbo-e2e-tests
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8113069Z   PREVIEW_BUILDS_ACCESS: public
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8113437Z   NEXT_TEST_PREVIEW_BUILDS_BASE_URL: https://vercel-packages.vercel.app/next
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8113840Z   NEXT_TEST_PREFER_OFFLINE: 1
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8114118Z   NEXT_CI_RUNNER: ["ubuntu-latest-16-core-arm-oss"]
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8114428Z   NEXT_TEST_STAGING_PROXY_REGION: 
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8114689Z   NEXT_TURBOPACK_IO_CONCURRENCY: 64
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8114970Z   BASELINE_BROWSER_MAPPING_IGNORE_OLD_DATA: 1
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8115422Z   TURBO_TOKEN: ***
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8115627Z   FNM_RESOLVE_ENGINES: true
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8115853Z   FNM_ARCH: arm64
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8116068Z   FNM_VERSION_FILE_STRATEGY: local
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8116328Z   FNM_DIR: /home/runner/.local/share/fnm
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8116630Z   FNM_NODE_DIST_MIRROR: https://nodejs.org/dist
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8117014Z   FNM_MULTISHELL_PATH: /run/user/1001/fnm_multishells/2693_1796431522427
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8117370Z   FNM_COREPACK_ENABLED: true
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8117606Z   FNM_LOGLEVEL: info
+lint / build	UNKNOWN STEP	2026-12-05T00:45:48.8117822Z ##[endgroup]
+lint / build	UNKNOWN STEP	2026-12-05T00:45:49.1002642Z $ cross-env NODE_OPTIONS="--max-old-space-size=8192" run-p prettier-check "lint-eslint ." lint-language
+lint / build	UNKNOWN STEP	2026-12-05T00:45:49.2816894Z $ prettier --check .
+lint / build	UNKNOWN STEP	2026-12-05T00:45:49.2835297Z $ eslint --config eslint.cli.config.mjs .
+lint / build	UNKNOWN STEP	2026-12-05T00:45:49.2854200Z $ alex . --quiet
+lint / build	UNKNOWN STEP	2026-12-05T00:45:49.3747279Z Checking formatting...
+lint / build	UNKNOWN STEP	2026-12-05T00:46:03.6951928Z [^[[33mwarn^[[39m] docs/01-app/03-api-reference/05-config/01-next-config-js/turbopackSeedCacheFromWorktree.mdx
+lint / build	UNKNOWN STEP	2026-12-05T00:47:53.4874441Z [^[[33mwarn^[[39m] Code style issues found in the above file. Run Prettier with --write to fix.
+lint / build	UNKNOWN STEP	2026-12-05T00:47:53.5450186Z [ELIFECYCLE] Command failed with exit code 1.
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0120084Z ERROR: "prettier-check" exited with 1.
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0173319Z [ELIFECYCLE] Command failed with exit code 1.
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0256739Z ##[error]Process completed with exit code 1.
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0315846Z ##[group]Run rm -f /tmp/package-lock.json
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0316197Z ^[[36;1mrm -f /tmp/package-lock.json^[[0m
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0338226Z shell: /usr/bin/bash -leuo pipefail {0}
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0338507Z env:
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0338695Z   CARGO_BUILD_WARNINGS: deny
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0338933Z   NAPI_CLI_VERSION: 3.4.1
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0339157Z   TURBO_VERSION: 2.11.10
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0339492Z   TURBO_ARGS: --env-mode loose --remote-cache-timeout 300 --log-order stream
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0339871Z   NODE_LTS_VERSION: 20.9.0
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0340094Z   TEST_CONCURRENCY: 8
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0340320Z   TURBO_TASKS_AVAILABLE_PARALLELISM: 4

@@ -1,0 +1,42 @@
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9007894Z   NEXT_TEST_PREFER_OFFLINE: 1
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9008166Z   NEXT_CI_RUNNER: ["ubuntu-latest-16-core-arm-oss"]
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9008473Z   NEXT_TEST_STAGING_PROXY_REGION: 
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9008726Z   NEXT_TURBOPACK_IO_CONCURRENCY: 64
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9009001Z   BASELINE_BROWSER_MAPPING_IGNORE_OLD_DATA: 1
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9009450Z   TURBO_TOKEN: ***
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9009644Z   FNM_ARCH: arm64
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9009883Z   FNM_NODE_DIST_MIRROR: https://nodejs.org/dist
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9010257Z   FNM_MULTISHELL_PATH: /run/user/1001/fnm_multishells/2682_1796447226688
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9010607Z   FNM_RESOLVE_ENGINES: true
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9010839Z   FNM_COREPACK_ENABLED: true
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9011089Z   FNM_DIR: /home/runner/.local/share/fnm
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9011351Z   FNM_VERSION_FILE_STRATEGY: local
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9011596Z   FNM_LOGLEVEL: info
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:14.9011794Z ##[endgroup]
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.0072607Z Downloading single artifact
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1660121Z ##[error]Unable to download artifact(s): Artifact not found for name: next-swc-aarch64-unknown-linux-gnu
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	        Please ensure that your artifact is not expired and the artifact was uploaded using a compatible version of toolkit/upload-artifact.
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	        For more information, visit the GitHub Artifacts FAQ: https://github.com/actions/toolkit/blob/main/packages/artifact/docs/faq.md
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1757857Z ##[group]Run pnpm dlx turbo@${TURBO_VERSION} run "build-native-${RUST_BUILD_PROFILE}" ${TURBO_ARGS} --summarize -- --target "${NATIVE_TARGET}"
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1758793Z ^[[36;1mpnpm dlx turbo@${TURBO_VERSION} run "build-native-${RUST_BUILD_PROFILE}" ${TURBO_ARGS} --summarize -- --target "${NATIVE_TARGET}"^[[0m
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1781294Z shell: /usr/bin/bash -leuo pipefail {0}
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1781571Z env:
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1781758Z   CARGO_BUILD_WARNINGS: deny
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1781992Z   NAPI_CLI_VERSION: 3.4.1
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1782208Z   TURBO_VERSION: 2.11.10
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1782540Z   TURBO_ARGS: --env-mode loose --remote-cache-timeout 300 --log-order stream
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1783127Z   NODE_LTS_VERSION: 20.9.0
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1783351Z   TEST_CONCURRENCY: 8
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1783570Z   TURBO_TASKS_AVAILABLE_PARALLELISM: 4
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1783815Z   RUST_BACKTRACE: 0
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1784047Z   TURBO_TEAM: vtest314-next-adapter-e2e-tests
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1784689Z   TURBO_CACHE: local:rw,remote:rw
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1784931Z   NEXT_TELEMETRY_DISABLED: 1
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1785171Z   NEXT_SKIP_NATIVE_POSTINSTALL: 1
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1785499Z   DATADOG_API_KEY: ***
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1785706Z   NEXT_JUNIT_TEST_REPORT: true
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1785930Z   DD_ENV: ci
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1786294Z   KV_REST_API_URL: ***
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1786666Z   KV_REST_API_TOKEN: ***
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1786876Z   NEXT_TEST_JOB: 1
+Rspack integration tests / Next.js integration test (E2E and development) (2/16) / build	UNKNOWN STEP	2026-12-05T05:07:15.1787104Z   NEXT_TEST_PASSED_FILE: .next-test-passed.txt
