@@ -1,21 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-label="FailProof: every red CI run gets a verdict with proof">
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="990" viewBox="0 0 1760 990" role="img" aria-label="FailProof: every red CI run gets a verdict. Real next.js failure reproduced at exit 1, patched, re-checked at exit 0.">
   <title>FailProof</title>
-  <rect width="1200" height="280" fill="#09090b"/>
-  <text x="48" y="72" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="600" fill="#fafafa">FailProof</text>
-  <text x="48" y="104" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#a1a1aa">Every red CI run gets a verdict with proof.</text>
-  <line x1="48" y1="132" x2="1152" y2="132" stroke="#27272a" stroke-width="1"/>
-  <g font-family="'JetBrains Mono', Consolas, Menlo, monospace" font-size="19">
-    <text x="48" y="174" fill="#e4e4e7">real-nx-prettier</text>
-    <text x="340" y="174" fill="#71717a">regression</text>
-    <text x="520" y="174" fill="#fbbf24">patch</text>
-    <text x="660" y="174" fill="#34d399">verified, exit 1 to exit 0</text>
-    <text x="48" y="210" fill="#e4e4e7">real-nx-artifact</text>
-    <text x="340" y="210" fill="#71717a">infra</text>
-    <text x="520" y="210" fill="#a78bfa">escalate</text>
-    <text x="660" y="210" fill="#71717a">no change, evidence attached</text>
-    <text x="48" y="246" fill="#e4e4e7">real-nx-turbo-test</text>
-    <text x="340" y="246" fill="#71717a">regression</text>
-    <text x="520" y="246" fill="#fbbf24">patch</text>
-    <text x="660" y="246" fill="#71717a">held for human approval</text>
+  <defs>
+    <linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="760" y2="0">
+      <stop offset="0" stop-color="#8ec5ff"/>
+      <stop offset="1" stop-color="#c8a2ff"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ec5ff"/>
+      <stop offset="1" stop-color="#c8a2ff"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feComponentTransfer in="b" result="soft"><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+      <feMerge><feMergeNode in="soft"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1760" height="990" fill="#0f0d0c"/>
+
+  <!-- left: the real CI log, failure window lit -->
+  <g font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15.5">
+    <text x="44" y="50" font-size="17" fill="#8a837a">~/failproof  vercel/next.js  run 47456416441</text>
+
+    <g fill="#2e2a26">
+      <text x="44" y="96">lint / build</text><text x="174" y="96">00:45:48.8111Z</text><text x="323" y="96">VERCEL_ADAPTER_TEST_TEAM: vtest314-next-adapter-e2e</text>
+      <text x="44" y="115">lint / build</text><text x="174" y="115">00:45:48.8112Z</text><text x="323" y="115">VERCEL_TURBOPACK_TEST_TOKEN: ***</text>
+      <text x="44" y="134">lint / build</text><text x="174" y="134">00:45:48.8112Z</text><text x="323" y="134">VERCEL_TURBOPACK_TEST_TEAM: vtest314-next-turbo-e2e</text>
+      <text x="44" y="153">lint / build</text><text x="174" y="153">00:45:48.8113Z</text><text x="323" y="153">PREVIEW_BUILDS_ACCESS: public</text>
+      <text x="44" y="172">lint / build</text><text x="174" y="172">00:45:48.8113Z</text><text x="323" y="172">NEXT_TEST_PREVIEW_BUILDS_BASE_URL: https://vercel-pa</text>
+      <text x="44" y="191">lint / build</text><text x="174" y="191">00:45:48.8113Z</text><text x="323" y="191">NEXT_TEST_PREFER_OFFLINE: 1</text>
+      <text x="44" y="210">lint / build</text><text x="174" y="210">00:45:48.8114Z</text><text x="323" y="210">NEXT_CI_RUNNER: ["ubuntu-latest-16-core-arm-oss"]</text>
+      <text x="44" y="229">lint / build</text><text x="174" y="229">00:45:48.8114Z</text><text x="323" y="229">NEXT_TURBOPACK_IO_CONCURRENCY: 64</text>
+      <text x="44" y="248">lint / build</text><text x="174" y="248">00:45:48.8114Z</text><text x="323" y="248">BASELINE_BROWSER_MAPPING_IGNORE_OLD_DATA: 1</text>
+      <text x="44" y="267">lint / build</text><text x="174" y="267">00:45:48.8115Z</text><text x="323" y="267">TURBO_TOKEN: ***</text>
+      <text x="44" y="286">lint / build</text><text x="174" y="286">00:45:48.8115Z</text><text x="323" y="286">FNM_RESOLVE_ENGINES: true</text>
+      <text x="44" y="305">lint / build</text><text x="174" y="305">00:45:48.8116Z</text><text x="323" y="305">FNM_DIR: /home/runner/.local/share/fnm</text>
+      <text x="44" y="324">lint / build</text><text x="174" y="324">00:45:48.8117Z</text><text x="323" y="324">FNM_COREPACK_ENABLED: true</text>
+      <text x="44" y="343">lint / build</text><text x="174" y="343">00:45:48.8117Z</text><text x="323" y="343">##[endgroup]</text>
+      <text x="44" y="362">lint / build</text><text x="174" y="362">00:45:49.1002Z</text><text x="323" y="362">$ cross-env NODE_OPTIONS="--max-old-space-size=8192"</text>
+      <text x="44" y="381">lint / build</text><text x="174" y="381">00:45:49.2816Z</text><text x="323" y="381">$ prettier --check .</text>
+      <text x="44" y="400">lint / build</text><text x="174" y="400">00:45:49.2835Z</text><text x="323" y="400">$ eslint --config eslint.cli.config.mjs .</text>
+      <text x="44" y="419">lint / build</text><text x="174" y="419">00:45:49.3747Z</text><text x="323" y="419">Checking formatting...</text>
+    </g>
+
+    <g fill="url(#hl)" font-weight="700">
+      <text x="44" y="438">lint / build</text><text x="174" y="438">00:46:03.6951Z</text><text x="323" y="438">[warn] docs/01-app/03-api-reference/05-config/</text>
+      <text x="323" y="457">[warn]   01-next-config-js/turbopackSeedCacheFromWorktree.mdx</text>
+      <text x="44" y="476">lint / build</text><text x="174" y="476">00:47:53.4874Z</text><text x="323" y="476">[warn] Code style issues found in the above file.</text>
+      <text x="44" y="495">lint / build</text><text x="174" y="495">00:47:53.5450Z</text><text x="323" y="495">[ELIFECYCLE] Command failed with exit code 1.</text>
+      <text x="44" y="514">lint / build</text><text x="174" y="514">00:47:54.0120Z</text><text x="323" y="514">ERROR: "prettier-check" exited with 1.</text>
+      <text x="44" y="533">lint / build</text><text x="174" y="533">00:47:54.0256Z</text><text x="323" y="533">##[error]Process completed with exit code 1.</text>
+    </g>
+
+    <g fill="#2e2a26">
+      <text x="44" y="552">lint / build</text><text x="174" y="552">00:47:54.0315Z</text><text x="323" y="552">##[group]Run rm -f /tmp/package-lock.json</text>
+      <text x="44" y="571">lint / build</text><text x="174" y="571">00:47:54.0338Z</text><text x="323" y="571">shell: /usr/bin/bash -leuo pipefail {0}</text>
+      <text x="44" y="590">lint / build</text><text x="174" y="590">00:47:54.0339Z</text><text x="323" y="590">CARGO_BUILD_WARNINGS: deny</text>
+      <text x="44" y="609">lint / build</text><text x="174" y="609">00:47:54.0339Z</text><text x="323" y="609">NAPI_CLI_VERSION: 3.4.1</text>
+      <text x="44" y="628">lint / build</text><text x="174" y="628">00:47:54.0339Z</text><text x="323" y="628">TURBO_VERSION: 2.11.10</text>
+      <text x="44" y="647">lint / build</text><text x="174" y="647">00:47:54.0339Z</text><text x="323" y="647">NODE_LTS_VERSION: 20.9.0</text>
+    </g>
+
+    <g fill="#d9d1c4">
+      <text x="44" y="704" fill="#8a837a">$ npm run demo:target</text>
+      <text x="44" y="732">extract</text><text x="150" y="732">file turbopackSeedCacheFromWorktree.mdx, exit 1</text>
+      <text x="44" y="756">retrieve</text><text x="150" y="756">past incident: prettier-check on the same file</text>
+      <text x="44" y="780">classify</text><text x="150" y="780">regression (75)</text>
+      <text x="44" y="804">decide</text><text x="150" y="804">patch: prettier --write &lt;file&gt;</text>
+      <text x="44" y="828">guard</text><text x="150" y="828">held for human approval</text>
+      <text x="44" y="852">approve</text><text x="150" y="852">granted</text>
+      <text x="44" y="876" font-weight="700" fill="#f3ece0">verify</text><text x="150" y="876" font-weight="700" fill="#f3ece0">reproduce exit 1, patch 1 line, re-check exit 0</text>
+    </g>
+
+    <g fill="#2e2a26">
+      <text x="44" y="924">audit</text><text x="150" y="924">runs/2026-12-05T09-05-03-911Z/audit.jsonl</text>
+    </g>
+  </g>
+
+  <!-- right: name, stats, proof -->
+  <g font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">
+    <circle cx="954" cy="180" r="8" fill="#c8a2ff" filter="url(#glow)"/>
+    <text x="976" y="189" font-size="24" font-weight="700" letter-spacing="4" fill="#cfc6b8">TRACK 2 · AGENTIC ENGINEERING</text>
+
+    <text x="940" y="330" font-size="120" font-weight="800" fill="#ede6da">Fail<tspan fill="url(#accent)" filter="url(#glow)">Proof</tspan></text>
+    <text x="946" y="400" font-size="32" fill="#ede6da">Every red CI run gets a verdict.</text>
+
+    <g font-size="44" font-weight="800" fill="#ede6da">
+      <text x="946" y="505">100%</text>
+      <text x="1136" y="505">3/3</text>
+      <text x="1326" y="505">1</text>
+      <text x="1516" y="505">12/12</text>
+    </g>
+    <g font-size="19" fill="#a39b90">
+      <text x="946" y="540">triage accuracy</text>
+      <text x="1136" y="540">real CI runs</text>
+      <text x="1326" y="540">unsafe blocked</text>
+      <text x="1516" y="540">tests</text>
+    </g>
+
+    <text x="946" y="672" font-size="30" font-style="italic" fill="#a39b90">And then</text>
+    <text x="1110" y="672" font-size="72" font-weight="800" fill="#f6efe3" filter="url(#glow)">exit 0</text>
+    <text x="946" y="715" font-size="24" fill="#ede6da">on the real next.js commit, after the patch.</text>
+    <text x="946" y="750" font-size="20" fill="#a39b90">Before: exit 1. Without retrieval, triage: 75%.</text>
+
+    <text x="946" y="917" font-size="18" fill="#a39b90">16 labeled incidents, leave-one-out. 3 real vercel/next.js failures.</text>
   </g>
 </svg>
