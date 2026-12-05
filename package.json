@@ -7,13 +7,16 @@
   "scripts": {
     "demo": "tsx src/index.ts",
     "demo:real": "tsx src/index.ts demo/real/cases.json demo/real/history.json --auto-approve",
+    "demo:target": "tsx src/index.ts demo/real/cases.json demo/real/history.json --auto-approve --target",
     "dogfood": "tsx scripts/dogfood.ts",
+    "verify:target": "tsx scripts/verify-target.ts",
     "measure": "tsx src/measure.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "prettier": "^3.10.2",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   },

@@ -23,14 +23,14 @@ lint / build	UNKNOWN STEP	2026-12-05T00:45:49.2816894Z $ prettier --check .
 lint / build	UNKNOWN STEP	2026-12-05T00:45:49.2835297Z $ eslint --config eslint.cli.config.mjs .
 lint / build	UNKNOWN STEP	2026-12-05T00:45:49.2854200Z $ alex . --quiet
 lint / build	UNKNOWN STEP	2026-12-05T00:45:49.3747279Z Checking formatting...
-lint / build	UNKNOWN STEP	2026-12-05T00:46:03.6951928Z [^[[33mwarn^[[39m] docs/01-app/03-api-reference/05-config/01-next-config-js/turbopackSeedCacheFromWorktree.mdx
-lint / build	UNKNOWN STEP	2026-12-05T00:47:53.4874441Z [^[[33mwarn^[[39m] Code style issues found in the above file. Run Prettier with --write to fix.
+lint / build	UNKNOWN STEP	2026-12-05T00:46:03.6951928Z [warn] docs/01-app/03-api-reference/05-config/01-next-config-js/turbopackSeedCacheFromWorktree.mdx
+lint / build	UNKNOWN STEP	2026-12-05T00:47:53.4874441Z [warn] Code style issues found in the above file. Run Prettier with --write to fix.
 lint / build	UNKNOWN STEP	2026-12-05T00:47:53.5450186Z [ELIFECYCLE] Command failed with exit code 1.
 lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0120084Z ERROR: "prettier-check" exited with 1.
 lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0173319Z [ELIFECYCLE] Command failed with exit code 1.
 lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0256739Z ##[error]Process completed with exit code 1.
 lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0315846Z ##[group]Run rm -f /tmp/package-lock.json
-lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0316197Z ^[[36;1mrm -f /tmp/package-lock.json^[[0m
+lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0316197Z rm -f /tmp/package-lock.json
 lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0338226Z shell: /usr/bin/bash -leuo pipefail {0}
 lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0338507Z env:
 lint / build	UNKNOWN STEP	2026-12-05T00:47:54.0338695Z   CARGO_BUILD_WARNINGS: deny

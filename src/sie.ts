@@ -31,9 +31,12 @@ function overlap(a: string, b: string): number {
 }
 
 export function mockExtract(log: string): ErrorSignature {
+  // The strip regex holds a literal ESC byte; keep it intact when editing.
+  const clean = log.replace(/\[[0-9;]*m/g, '');
+  const ascii = clean.replace(/\^\[\[[0-9;]*m/g, '');
   const file =
-    log.match(/([A-Za-z0-9_@./-]+\.(?:test|spec)\.[jt]sx?)/)?.[1] ||
-    log.match(/\[warn\] ([^\s]+\.(?:mdx?|tsx?|mts|cts|jsx?|json|ya?ml))/i)?.[1];
+    ascii.match(/([A-Za-z0-9_@./-]+\.(?:test|spec)\.[jt]sx?)/)?.[1] ||
+    ascii.match(/\[warn\] ([^\s]+\.(?:mdx?|tsx?|mts|cts|jsx?|json|ya?ml))/i)?.[1];
   const testName =
     log.match(/●[^●\n]*›\s*([^\n(]+)/)?.[1]?.trim() ||
     log.match(/[✕×✗✖]\s*([^\n(]+)/)?.[1]?.trim() ||

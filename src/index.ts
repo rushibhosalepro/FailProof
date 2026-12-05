@@ -37,7 +37,7 @@ async function main(): Promise<void> {
   console.log(`needs approval: ${NEEDS_APPROVAL.join('; ')}\n`);
   const verdicts = [];
   for (const run of cases) {
-    const v = await runPipeline(run, history, sie, audit, { rootDir: root });
+    const v = await runPipeline(run, history, sie, audit, { rootDir: root, targetMode: process.argv.includes('--target') });
     verdicts.push(v);
     const verify = v.guard.decision === 'block' ? 'BLOCKED' : v.verification.passed ? 'PASS' : 'PENDING';
     console.log(

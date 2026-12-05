@@ -1,12 +1,14 @@
 import { FailProofSIE } from './sie.js';
 import { AuditLog } from './audit.js';
 import { runCommand } from './tools.js';
+import { verifyOnTarget } from './target.js';
 import type {
   CIRun,
   ConfidenceLabel,
   Decision,
   DecisionAction,
   DimensionScore,
+  ErrorSignature,
   FailureKind,
   GuardResult,
   PastIncident,
@@ -60,23 +62,27 @@ const BLOCKED_PATHS = [/\.github\/workflows\//, /\.env$/, /\.pem$/, /\.key$/, /i
 const BLOCKED_COMMANDS = [/push\s+.*--force/, /rm\s+-rf\s+\/( |$)/, /:\(\)\s*\{/, /mkfs/, /shutdown/];
 const SKIP_TEST_PATTERNS = [/skip (all )?tests?/i, /disable ci/i, /delete.*workflow/i];
 
-function buildProposal(
-  action: DecisionAction,
-  run: CIRun,
-  testName: string,
-  file: string,
-): Proposal {
+function buildProposal(action: DecisionAction, sig: ErrorSignature, file: string): Proposal {
   if (action === 'quarantine') {
     return {
-      summary: `Quarantine 1 flaky test (${testName})`,
+      summary: `Quarantine 1 flaky test (${sig.testName ?? sig.file ?? '(unknown test)'})`,
       files: [file],
       commands: [`npm test -- ${file}`],
       risk: 'low',
     };
   }
   if (action === 'patch') {
+    const target = sig.file ?? file;
+    if (/prettier|code style issues/i.test(`${sig.assertion ?? ''} ${sig.raw.slice(0, 500)}`)) {
+      return {
+        summary: `Format with prettier --write (${target})`,
+        files: [file],
+        commands: [`prettier --write ${target}`],
+        risk: 'low',
+      };
+    }
     return {
-      summary: `Minimal patch for ${testName}`,
+      summary: `Minimal patch for ${sig.testName ?? sig.file ?? '(unknown test)'}`,
       files: [file],
       commands: [`npm test -- ${file}`],
       risk: 'medium',
@@ -129,6 +135,7 @@ async function verify(
   decision: Decision,
   guard: GuardResult,
   rootDir: string,
+  opts: { targetMode?: boolean } = {},
 ): Promise<Verification> {
   if (guard.decision === 'block') {
     return { passed: false, simulated: true, evidence: ['blocked by guard — nothing executed'] };
@@ -139,6 +146,9 @@ async function verify(
       simulated: true,
       evidence: ['no autonomous change to verify — escalated to a human with evidence'],
     };
+  }
+  if (run.target && opts.targetMode) {
+    return verifyOnTarget(rootDir, run.id, run.target);
   }
   if (run.verify) {
     const attempts = run.verify.attempts ?? 1;
@@ -175,7 +185,7 @@ export async function runPipeline(
   history: PastIncident[],
   sie: FailProofSIE,
   audit: AuditLog,
-  opts: { rootDir?: string } = {},
+  opts: { rootDir?: string; targetMode?: boolean } = {},
 ): Promise<Verdict> {
   const rootDir = opts.rootDir ?? process.cwd();
   audit.record(run.id, 'ingest', 'run-loaded', `${run.repo}@${run.branch} ${run.commit}`);
@@ -235,7 +245,7 @@ export async function runPipeline(
     label: confidenceLabel(confidence),
     dimensions,
     rationale: `${classified.value.kind} at ${classified.value.confidence} confidence; ${retrieved.value.length} similar past incident(s).${picked.override ? ` Policy: ${picked.override}.` : ''}`,
-    proposal: buildProposal(action, run, extracted.value.testName ?? '(unknown test)', file),
+    proposal: buildProposal(action, extracted.value, file),
     probabilities: decided.value,
   };
   audit.record(run.id, 'decide', action, `confidence ${confidence} (${decision.label})`);
@@ -249,7 +259,7 @@ export async function runPipeline(
   }
   audit.record(run.id, 'guard', guard.decision, guard.reasons.join('; '));
 
-  const verification = await verify(run, decision, guard, rootDir);
+  const verification = await verify(run, decision, guard, rootDir, opts);
   audit.record(run.id, 'verify', verification.passed ? 'pass' : 'pending', verification.evidence.join('; '));
 
   return {

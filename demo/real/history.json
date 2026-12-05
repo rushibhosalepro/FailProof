@@ -4,5 +4,6 @@
   { "id": "r3", "kind": "unknown", "signature": "Rspack integration test matrix failures", "summary": "Many integration shards failed on a scheduled canary run.", "fix": "See run 47482066642; cause per shard." },
   { "id": "r4", "kind": "unknown", "signature": "PR CI Comment workflow_run failure", "summary": "PR CI Comment workflow failed on a docs PR.", "fix": "Unknown; rerun." },
   { "id": "r5", "kind": "unknown", "signature": "turbo-tasks-backend mixed results", "summary": "Same PR title shows success and failure across workflows.", "fix": "Unknown; compare workflow scopes." },
-  { "id": "r6", "kind": "unknown", "signature": "docs PR lint gate red", "summary": "Lint job failed on a documentation change.", "fix": "Unknown; inspect lint step." }
+  { "id": "r6", "kind": "unknown", "signature": "docs PR lint gate red", "summary": "Lint job failed on a documentation change.", "fix": "Unknown; inspect lint step." },
+  { "id": "r7", "kind": "regression", "signature": "native-proxy-go.test.ts serves route.go alongside the Pages Router", "summary": "Jest failure: TurbopackInternalError, Go route inputs changed during compilation.", "fix": "Fix the Go route race or quarantine the test; rerun the suite." }
 ]

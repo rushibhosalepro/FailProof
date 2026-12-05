@@ -5,3 +5,5 @@ runs/
 *.log
 !demo/real/*.log
 tests/__tmp_*.test.ts
+
+.failproof/

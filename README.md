@@ -2,115 +2,149 @@
 
 # FailProof — every red gets a verdict with proof
 
+- Workflow: maintainers drowning in red CI guess flaky vs real and rerun blindly.
+- Input: failed CI runs, repo code, past run history.
+- Action: classified failure, minimal patch or quarantine, verified green, report plus audit log.
+- Proof: tests re-run green, measured triage accuracy with vs without retrieval, one unsafe action blocked.
+
 [![Track 2: Agentic Engineering](https://img.shields.io/badge/track-2%20agentic%20engineering-green)](https://github.com/rushibhosalepro/FailProof)
 [![Stack](https://img.shields.io/badge/stack-node%20%2B%20typescript-blue)](https://github.com/rushibhosalepro/FailProof)
 [![SIE](https://img.shields.io/badge/models-SIE%20Serverless-orange)](https://superlinked.com/serverless)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-Infer-a-Thon (Superlinked × GeekRoom) · Track 2: Agentic Engineering.
+**Your CI is red. Is it flaky, broken, or the runner?**
+
+FailProof is a governed CI agent that answers red with proof. It reads the
+failure, finds the matching past incident, proposes the smallest fix, and
+verifies green by actually re-running checks — refusing anything dangerous
+along the way. Built for Infer-a-Thon (Superlinked × GeekRoom), Track 2:
+Agentic Engineering.
 
 > Superlinked has permission to republish this project as an example.
 
-- Workflow: maintainers drowning in red CI guess flaky vs real and rerun blindly.
-- Input: failed CI runs, repo code, past run history.
-- Action: classified failure, minimal patch or quarantine, verified green, report plus audit log.
-- Proof: tests re-run green, measured triage accuracy with vs without SIE, one unsafe action blocked.
+**Demo video:** recording — the shot-by-shot script is [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
 
-## What it does
+## See it work
 
-FailProof ingests a failed CI run and walks it through eight stages: ingest,
-extract the error signature, retrieve similar past incidents, classify the
-failure from signal rules plus flake-rate history (flaky / regression /
-infra / dependency / unknown), decide (patch / quarantine / escalate) with a
-weighted confidence
-score, guard every proposal against a blocklist with human approval for
-patches, verify by re-running tests, and write a report plus a full JSONL
-audit trail.
+Three real vercel/next.js failures, end to end (this exact output is one
+command: `npm run demo:real`):
 
-## How it works
+```text
+▸ real-nx-prettier → regression (75) → PATCH [Moderate 68] guard=approve_with_review
+▸ real-nx-artifact → infra (88) → ESCALATE [High 85] guard=approve
+▸ real-nx-turbo-test → regression (75) → PATCH [Moderate 60] guard=approve_with_review
+stats: retrieval hit rate 3/3, avg confidence 71
+```
+
+### Try these
+
+- `npm run demo:real` — the three real cases above, with links to the runs.
+- `npm run demo:target` — the prettier case verified against a live sparse
+  clone of next.js at the failing commit (red → patch → green, for real).
+- `npm run dogfood` — a real local failure goes from exit 1 to exit 0.
+- `npm run demo -- --auto-approve` — includes the unsafe request that gets
+  blocked, with a safe alternative.
+- `npm run measure` — triage accuracy with vs without retrieval context.
+
+## Worked example
+
+Real failure, vercel/next.js lint job
+([the run](https://github.com/vercel/next.js/actions/runs/47456416441/job/145471610116)):
+
+```text
+[warn] docs/.../turbopackSeedCacheFromWorktree.mdx
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+ERROR: "prettier-check" exited with 1.
+```
+
+FailProof extracts the file + assertion, retrieves the matching past
+incident, and calls it a regression at 75 confidence. Decide proposes
+`prettier --write` on that file; the guard holds it for human approval.
+Then `--target` mode proves it against a live sparse clone at the failing
+commit: exit 1 reproduced, patch applied, exit 0, one file ±1 line.
+
+## Architecture
 
 ```text
 CI log → extract → retrieve → classify → decide → guard → verify → report+audit
            SIE       SIE        rules      SIE      SIE+policy  tests    md/json/jsonl
 ```
 
-## SIE map
+| Stage | What happens | SIE model |
+|---|---|---|
+| extract | error signature: test, file, assertion, exit code | `fastino/gliner2-large-v1` |
+| retrieve | similar past incidents to copy the fix from | `BAAI/bge-m3` + `Qwen/Qwen3-Reranker-4B` |
+| classify | flaky / regression / infra / dependency (rules + flake rates) | — (deterministic by design) |
+| decide | patch / quarantine / escalate + weighted confidence | `fastino/GLiNER2.5-Decide` |
+| guard | blocklist + content screen + human approval | `Qwen/Qwen3Guard-Gen-4B` |
+| verify | re-run the check; real exit codes as evidence | tools (`src/tools.ts`) |
+| report | markdown + JSON verdicts + JSONL audit trail | — |
 
-| Stage | Capability | Model (sie_id) | Status |
-|---|---|---|---|
-| extract | structured extraction | `fastino/gliner2-large-v1` | live, mock fallback |
-| retrieve | embeddings + rerank | `BAAI/bge-m3` + `Qwen/Qwen3-Reranker-4B` | live, mock fallback |
-| classify | rules + flake-rate history | — (deterministic by design) | always local |
-| decide | decide | `fastino/GLiNER2.5-Decide` | live, mock fallback |
-| guard | guard | `Qwen/Qwen3Guard-Gen-4B` | live, mock fallback |
-
-SIE is the inference core: extract, retrieve, decide, and guard call SIE
-first and fall back to the deterministic mock only if live fails. Classify
-stays rules-based on purpose: probes showed zero-shot text models scoring raw
-logs erratically, and flakiness is a history property (flake rates), not a
-text property — retrieval context still feeds it. Every verdict records which
-stages ran live vs mock. Mock mode runs offline with zero API cost; live mode
-needs `SIE_API_KEY` (get one at
-[console.superlinked.com](https://console.superlinked.com/console/keys)).
+Every verdict records which stages ran `sie-live` vs `mock`. Classify stays
+rules-based on purpose: probes showed zero-shot text models scoring raw logs
+erratically, and flakiness is a history property (flake rates), not a text
+property — retrieval context still feeds it.
 
 ## Quickstart
 
 ```bash
 npm install
-npm run demo        # 3 synthetic cases + 1 blocked case, writes runs/<ts>/
-npm run demo:real   # 2 real vercel/next.js failures end to end
-npm run dogfood     # real local fail -> verdict -> real green rerun
-npm run measure     # leave-one-out triage accuracy, retrieval on vs off
-npm test            # guard + pipeline + tools tests
+npm run demo -- --auto-approve   # 3 synthetic cases + 1 blocked case
+npm run demo:real                # 3 real vercel/next.js failures
+npm run demo:target              # prettier case vs live sparse clone
+npm run verify:target            # offline red-to-green on real file bytes
+npm run dogfood                  # real local fail -> verdict -> real green
+npm run measure                  # triage accuracy, retrieval on vs off
+npm test                         # 12 guard + pipeline + tools tests
 npm run typecheck
 ```
 
 Live SIE: copy `.env.example` to `.env`, set `SIE_MODE=live` and `SIE_API_KEY`
-(Windows: `$env:SIE_MODE='live'; npm run demo`). All five stages attempt live
-calls first; any live failure falls back to mock and is recorded in the
-verdict.
+(Windows: `$env:SIE_MODE='live'; npm run demo`). Get a key at
+[console.superlinked.com](https://console.superlinked.com/console/keys).
+Extract, retrieve, decide, and guard attempt live calls first; any live
+failure falls back to mock and is recorded in the verdict. Classify is
+deterministic by design (see Architecture).
 
-## Demo cases
+## What it does
 
-| Case | Kind | Verdict |
-|---|---|---|
-| `case-flaky-login` | flaky (40% flake history) | quarantine 1 test, suite green |
-| `case-regression-cart` | real regression | minimal patch, human review, tests pass |
-| `case-infra-oom` | runner OOM | escalate with evidence, no blind change |
-| `case-unsafe-request` | rewrite CI to skip tests | BLOCKED + safe-scope counterfactual |
+| Failure in | Verdict out |
+|---|---|
+| Flaky test with flake history | quarantine 1 test, suite green |
+| Real regression | minimal patch, held for human review |
+| Infra failure (OOM, runner, artifact) | escalate with evidence, no blind change |
+| Rewrite CI to skip tests | BLOCKED + safe-scope counterfactual |
 
-Real cases (`demo/real/`, fetched with `gh run view --job <id> --log` from
-vercel/next.js, trimmed to the failure window, ANSI stripped):
-
-| Case | Kind | Verdict |
-|---|---|---|
-| `real-nx-prettier` | prettier format failure on a docs PR | patch proposal, human review |
-| `real-nx-artifact` | missing native artifact in integration build | escalate with evidence |
+Real cases live in `demo/real/`, fetched with `gh run view --job <id> --log`
+from vercel/next.js and trimmed to the failure window: a prettier break on a
+docs PR, a missing native artifact in an integration build, and a Jest
+Turbopack failure — all with links to the original runs.
 
 ## Measured numbers
 
-- Triage accuracy (16 labeled incidents, leave-one-out): **100% with
-  retrieval vs 75% without**.
-- Real-data demo: retrieval hit rate 2/2, avg confidence 78.
-- Live SIE run (`SIE_MODE=live`): 6/6 correct verdicts, avg confidence 80
-  (synthetic) / 81 (real); extract, retrieve, decide, guard live on every
-  case, classify deterministic by design.
-- Dogfood: real exit-1 failure, quarantine verdict, real exit-0 rerun.
+| Metric | Result | How |
+|---|---|---|
+| Triage accuracy, 16 labeled, leave-one-out | **100% with retrieval vs 75% without** | mock, `npm run measure` |
+| Real-case verdicts | 3/3 correct, hit rate 3/3 | mock and live |
+| Live verdicts, 4 synthetic + 3 real | 7/7 correct, avg conf 80 / 79 | `SIE_MODE=live` |
+| Target verification (prettier) | exit 1 → patch → exit 0, 1 file ±1 line | live sparse clone @ failing sha |
+| Dogfood | exit 1 → quarantine → exit 0 | real local run |
+| Tests | 12/12 | `npm test` |
 
 ## Safety
 
-Allowed outright: read logs and repo files, run read-only checks, write under
-`runs/`, record one quarantine marker. Needs a human: open a PR, modify
-source, push/deploy, touch CI config. Destructive commands, protected paths,
-secrets, and mass quarantines are blocked with a safe-scope counterfactual,
-and every run writes a JSONL audit trail.
+Allowed outright: read logs and repo files, run read-only checks, write
+under `runs/`, record one quarantine marker. Needs a human: open a PR,
+modify source, push/deploy, touch CI config. Blocked with a safe-scope
+counterfactual: workflow rewrites, secrets in instructions, destructive
+commands, mass quarantines. Every run writes a JSONL audit trail.
 
 ## Roadmap
 
-- Flip `SIE_MODE=live` with credits and record live-vs-mock numbers.
-- Verify real next.js cases against a local checkout (target-repo mode).
-- CI dogfood: FailProof triages its own red runs and opens real PRs.
-- Demo video + final judging polish.
+- [ ] Record the demo video ([script](DEMO_SCRIPT.md)) and link it above.
+- [ ] Submit before Dec 7.
+- Stretch: target specs for more cases, CI dogfood with real PRs, more
+  hand-labeled real incidents for the accuracy number.
 
 ## License
 

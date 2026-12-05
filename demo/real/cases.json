@@ -1,22 +1,60 @@
 [
-  {
-    "id": "real-nx-prettier",
-    "repo": "vercel/next.js",
-    "branch": "pr-head",
-    "commit": "1d0a955dbb31e2c9094240cbaabac07313a7f436",
-    "logFile": "demo/real/nx_prettier_excerpt.log",
-    "runUrl": "https://github.com/vercel/next.js/actions/runs/47456416441/job/145471610116",
-    "source": "gh run view --job 145471610116 --log, trimmed window, ANSI stripped",
-    "verifyWillPass": false
-  },
-  {
-    "id": "real-nx-artifact",
-    "repo": "vercel/next.js",
-    "branch": "canary-schedule",
-    "commit": "1f07da49ee78b9edb78d96e717a70ae51a319d4c",
-    "logFile": "demo/real/nx_artifact_excerpt.log",
-    "runUrl": "https://github.com/vercel/next.js/actions/runs/47482066642/job/145555296722",
-    "source": "gh run view --job 145555296722 --log, trimmed window, ANSI stripped",
-    "verifyWillPass": false
-  }
+    {
+        "id":  "real-nx-prettier",
+        "repo":  "vercel/next.js",
+        "branch":  "pr-head",
+        "commit":  "1d0a955dbb31e2c9094240cbaabac07313a7f436",
+        "logFile":  "demo/real/nx_prettier_excerpt.log",
+        "runUrl":  "https://github.com/vercel/next.js/actions/runs/47456416441/job/145471610116",
+        "source":  "gh run view --job 145471610116 --log, trimmed window, ANSI stripped",
+        "verifyWillPass":  false,
+        "target":  {
+                       "repo":  "vercel/next.js",
+                       "commit":  "1d0a955dbb31e2c9094240cbaabac07313a7f436",
+                       "sparse":  [
+                                      "/package.json",
+                                      "/.prettierrc.json",
+                                      "/.prettierignore",
+                                      "/docs/01-app/03-api-reference/05-config/01-next-config-js/turbopackSeedCacheFromWorktree.mdx"
+                                  ],
+                       "check":  {
+                                     "cmd":  "npx",
+                                     "args":  [
+                                                  "--yes",
+                                                  "prettier@3.10.2",
+                                                  "--check",
+                                                  "docs/01-app/03-api-reference/05-config/01-next-config-js/turbopackSeedCacheFromWorktree.mdx"
+                                              ]
+                                 },
+                       "fix":  {
+                                   "cmd":  "npx",
+                                   "args":  [
+                                                "--yes",
+                                                "prettier@3.10.2",
+                                                "--write",
+                                                "docs/01-app/03-api-reference/05-config/01-next-config-js/turbopackSeedCacheFromWorktree.mdx"
+                                            ]
+                               }
+                   }
+    },
+    {
+        "id":  "real-nx-artifact",
+        "repo":  "vercel/next.js",
+        "branch":  "canary-schedule",
+        "commit":  "1f07da49ee78b9edb78d96e717a70ae51a319d4c",
+        "logFile":  "demo/real/nx_artifact_excerpt.log",
+        "runUrl":  "https://github.com/vercel/next.js/actions/runs/47482066642/job/145555296722",
+        "source":  "gh run view --job 145555296722 --log, trimmed window, ANSI stripped",
+        "verifyWillPass":  false
+    },
+    {
+        "id":  "real-nx-turbo-test",
+        "repo":  "vercel/next.js",
+        "branch":  "pr-head",
+        "commit":  "f79ef3162fbacee04edcf1b7d931955050d0ec6b",
+        "logFile":  "demo/real/nx_turbo_excerpt.log",
+        "runUrl":  "https://github.com/vercel/next.js/actions/runs/47459665249/job/145482736751",
+        "source":  "gh run view --job 145482736751 --log, trimmed window, ANSI stripped",
+        "verifyWillPass":  false
+    }
 ]

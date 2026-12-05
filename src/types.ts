@@ -23,6 +23,16 @@ export interface VerifySpec {
   timeoutMs?: number;
 }
 
+/** Real verification on the upstream repo at the failing commit, inside a sandbox clone. */
+export interface TargetSpec {
+  repo: string; // owner/name on GitHub
+  commit: string;
+  sparse: string[]; // sparse-checkout paths (config + the failing files)
+  check: { cmd: string; args: string[] }; // the CI check that went red
+  fix: { cmd: string; args: string[] }; // the proposed minimal fix
+  timeoutMs?: number;
+}
+
 export interface CIRun {
   id: string;
   repo: string;
@@ -33,6 +43,8 @@ export interface CIRun {
   requestedAction?: string;
   /** Real verification: actually run this command. Absent => simulated. */
   verify?: VerifySpec;
+  /** Real verification against the upstream repo (sandbox clone). Opt-in via --target. */
+  target?: TargetSpec;
   /** Simulated verification outcome, used only when verify is absent. */
   verifyWillPass?: boolean;
   /** Provenance for real cases (JSON may carry logFile instead of inline log). */
