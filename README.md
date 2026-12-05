@@ -11,7 +11,43 @@ FailProof reads a failed CI run, finds the closest past incident, proposes the s
 
 > Superlinked has permission to republish this project as an example.
 
-Demo video: link to be added.
+Demo video: [youtube](https://youtu.be/1_du8tynQAQ).
+
+## Problem
+
+Red CI is a daily tax. A failed run forces three questions — is it flaky,
+is it real, or did the runner die? — answered today by clicking through
+logs, guessing, and rerunning blindly. Flakes train teams to ignore red
+builds so real breakage hides; infra failures get "fixed" with code
+patches; every blind rerun burns CI minutes while everyone waits.
+
+Who this is for:
+
+- **Maintainers and on-call devs** — the ones paged by red builds on a
+  Friday afternoon.
+- **OSS contributors** — who must prove their PR green inside noisy
+  shared CI.
+- **Platform / DevEx teams** — who own CI health across repos and need
+  triage that is fast, explainable, and safe to run unattended.
+
+## Why SIE
+
+FailProof needs three things no single prompt can give it:
+
+1. **A specialist model for every stage** — extraction, embeddings,
+   reranking, decisions, guardrails — behind one API, with no GPUs to run.
+   A frontier LLM does the reasoning around them, not the grunt work.
+2. **Retrieval that remembers** — dense search plus rerank over past
+   incidents turns "have I seen this before?" into triage accuracy of
+   100% with retrieval vs 75% without it.
+3. **An independent guard** — every proposal is screened by a separate
+   safety model before anything runs, so the agent can never grant
+   itself authority.
+
+How SIE is used here: extract, retrieve, decide, and guard call SIE
+Serverless live (`SIE_MODE=live`); every verdict stamps which stages ran
+live vs mock fallback. Classify stays rules-based on purpose (see
+Architecture). Total spend so far: pennies of the $20 grant.
 
 ## See it work
 
@@ -126,7 +162,7 @@ commands, mass quarantines. Every run writes a JSONL audit trail.
 
 ## Roadmap
 
-- Record and link the demo video.
+- Demo video recorded and linked above.
 - Submit before Dec 7.
 - Add target specs for the other real cases and more labeled real incidents for the accuracy number.
 
