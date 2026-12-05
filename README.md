@@ -1,12 +1,4 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="FailProof: a governed CI agent that gives every red run a verdict with proof" width="100%">
-</p>
-<p align="center">
-  <img alt="Infer-a-Thon Track 2: Agentic Engineering" src="https://img.shields.io/badge/Infer--a--Thon-Track%202%20Agentic%20Engineering-16a34a">
-  <a href="https://superlinked.com/serverless"><img alt="Models via SIE Serverless" src="https://img.shields.io/badge/models-SIE%20Serverless-f97316"></a>
-  <img alt="Node and TypeScript" src="https://img.shields.io/badge/node-TypeScript-3178c6">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
-</p>
+![FailProof](assets/banner.svg)
 
 # FailProof — every red gets a verdict with proof
 
